@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <title>학생 CRUD</title>
+    <style>
+        p {
+            background-color: yellow;
+            padding: 10px;
+            white-space: pre-line;
+        }
+    </style>
+</head>
+
+<body>
+
+    <button id="btnStu">학생데이터 가져오기</button><br><br>
+
+    <input type="text" id="stuId" size="3" placeholder="id(숫자)">
+    <input type="text" id="stuName" size="10" placeholder="name">
+    <input type="text" id="stuAge" size="5" placeholder="age(숫자)">
+    <input type="text" id="stuMajor" size="10" placeholder="major">
+
+    <button id="btnAdd">학생데이터 추가</button>
+    <button id="btnEdit">학생데이터 수정</button>
+    <button id="btnDel">학생데이터 삭제</button>
+
+    <div>
+        <p id="output"></p>
+    </div>
+
+    <script>
+        const API_URL = "http://localhost:3001/students";
+        const output = document.getElementById("output");
+
+        function getInputValues() {
+            return {
+                id: Number(document.getElementById("stuId").value),
+                name: document.getElementById("stuName").value.trim(),
+                age: Number(document.getElementById("stuAge").value),
+                major: document.getElementById("stuMajor").value.trim()
+            };
+        }
+
+        // 1) 조회
+        document.getElementById("btnStu").addEventListener("click", () => {
+            fetch(API_URL)
+                .then(res => res.json())
+                .then(data => {
+                    output.innerHTML = "";
+                    data.forEach(stu => {
+                        output.innerHTML += `${stu.id}. ${stu.name} (${stu.age}세, ${stu.major})\n`;
+                    });
+                })
+                .catch(err => console.error("조회 에러:", err));
+        });
+
+        // 2) 추가
+        document.getElementById("btnAdd").addEventListener("click", () => {
+            const { id, name, age, major } = getInputValues();
+            const newStu = { id, name, age, major };
+
+            fetch(API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(newStu)
+            })
+                .then(() => document.getElementById("btnStu").click())
+                .catch(err => console.error("추가 에러:", err));
+        });
+
+        // 3) 수정 (통째로 교체)
+        document.getElementById("btnEdit").addEventListener("click", () => {
+            const { id, name, age, major } = getInputValues();
+            const updated = { id, name, age, major };
+
+            fetch(`${API_URL}/${id}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(updated)
+            })
+                .then(() => document.getElementById("btnStu").click())
+                .catch(err => console.error("수정 에러:", err));
+        });
+
+        // 4) 삭제
+        document.getElementById("btnDel").addEventListener("click", () => {
+            const { id } = getInputValues();
+
+            fetch(`${API_URL}/${id}`, { method: "DELETE" })
+                .then(() => document.getElementById("btnStu").click())
+                .catch(err => console.error("삭제 에러:", err));
+        });
+    </script>
+</body>
+
+</html>
